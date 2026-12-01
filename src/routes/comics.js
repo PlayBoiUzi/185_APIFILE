@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs/promises');
-const { Comic, Author, Genre } = require('../models');
+const { Komik, Penulis, Genre } = require('../models');
 
 const router = express.Router();
 const uploadDirectory = path.resolve(__dirname, '..', '..', 'uploads');
@@ -21,7 +21,7 @@ const upload = multer({
   limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (req, file, callback) => {
     if (!allowedImageTypes.has(file.mimetype)) {
-      const error = new Error('Only JPG and PNG images are allowed');
+      const error = new Error('Hanya gambar JPG dan PNG yang diperbolehkan');
       error.status = 400;
       return callback(error);
     }
@@ -36,14 +36,14 @@ function parseGenreIds(value) {
     try {
       ids = JSON.parse(value);
     } catch (error) {
-      const invalidInput = new Error('genreIds must be a valid JSON array');
+      const invalidInput = new Error('genre_ids harus berupa array JSON yang valid');
       invalidInput.status = 400;
       throw invalidInput;
     }
   }
 
   if (!Array.isArray(ids) || ids.some((id) => !Number.isInteger(Number(id)) || Number(id) < 1)) {
-    const invalidInput = new Error('genreIds must be an array of positive integer IDs');
+    const invalidInput = new Error('genre_ids harus berupa array ID integer positif');
     invalidInput.status = 400;
     throw invalidInput;
   }
@@ -58,7 +58,7 @@ async function findGenres(ids) {
   if (ids === undefined) return undefined;
   const genres = await Genre.findAll({ where: { id: ids } });
   if (genres.length !== new Set(ids).size) {
-    const error = new Error('One or more genres were not found');
+    const error = new Error('Satu atau lebih genre tidak ditemukan');
     error.status = 400;
     throw error;
   }
@@ -66,79 +66,95 @@ async function findGenres(ids) {
 }
 
 router.get('/', async (req, res) => {
-  const comics = await Comic.findAll({
+  const komik = await Komik.findAll({
     include: [
-      { model: Author, as: 'author' },
-      { model: Genre, as: 'genres', through: { attributes: [] } },
+      { model: Penulis, as: 'penulis' },
+      { model: Genre, as: 'genre', through: { attributes: [] } },
     ],
-    order: [['title', 'ASC']],
+    order: [['judul', 'ASC']],
   });
-  return res.json(comics);
+  return res.json(komik);
 });
 
 router.get('/:id', async (req, res) => {
-  const comic = await Comic.findByPk(req.params.id, {
+  const komik = await Komik.findByPk(req.params.id, {
     include: [
-      { model: Author, as: 'author' },
-      { model: Genre, as: 'genres', through: { attributes: [] } },
+      { model: Penulis, as: 'penulis' },
+      { model: Genre, as: 'genre', through: { attributes: [] } },
     ],
   });
-  if (!comic) return res.status(404).json({ error: 'Comic not found' });
-  return res.json(comic);
+  if (!komik) return res.status(404).json({ error: 'Komik tidak ditemukan' });
+  return res.json(komik);
 });
 
-router.post('/', upload.single('cover'), async (req, res, next) => {
+router.post('/', upload.single('gambar'), async (req, res, next) => {
   try {
-    const { title, synopsis, authorId } = req.body;
-    if (typeof title !== 'string' || !title.trim()
-        || !Number.isInteger(Number(authorId)) || Number(authorId) < 1) {
+    const { judul, sinopsis, tahun_terbit, penulis_id } = req.body;
+    if (typeof judul !== 'string' || !judul.trim()
+        || !Number.isInteger(Number(penulis_id)) || Number(penulis_id) < 1) {
       await removeUploadedFile(req.file);
-      return res.status(400).json({ error: 'title and a valid authorId are required' });
+      return res.status(400).json({ error: 'judul dan penulis_id wajib diisi' });
     }
 
-    const genres = await findGenres(parseGenreIds(req.body.genreIds));
-    const comic = await Comic.create({
-      title: title.trim(),
-      synopsis,
-      authorId: Number(authorId),
-      coverImage: req.file ? `/uploads/${req.file.filename}` : null,
+    const genres = await findGenres(parseGenreIds(req.body.genre_ids));
+    const komik = await Komik.create({
+      judul: judul.trim(),
+      sinopsis,
+      tahun_terbit: tahun_terbit !== undefined ? Number(tahun_terbit) : null,
+      penulis_id: Number(penulis_id),
+      gambar: req.file ? `/uploads/${req.file.filename}` : null,
     });
-    if (genres !== undefined) await comic.setGenres(genres);
-    return res.status(201).json(comic);
+    if (genres !== undefined) await komik.setGenre(genres);
+
+    const result = await Komik.findByPk(komik.id, {
+      include: [
+        { model: Penulis, as: 'penulis' },
+        { model: Genre, as: 'genre', through: { attributes: [] } },
+      ],
+    });
+    return res.status(201).json(result);
   } catch (error) {
     await removeUploadedFile(req.file);
     return next(error);
   }
 });
 
-router.put('/:id', upload.single('cover'), async (req, res, next) => {
+router.put('/:id', upload.single('gambar'), async (req, res, next) => {
   try {
-    const comic = await Comic.findByPk(req.params.id);
-    if (!comic) {
+    const komik = await Komik.findByPk(req.params.id);
+    if (!komik) {
       await removeUploadedFile(req.file);
-      return res.status(404).json({ error: 'Comic not found' });
+      return res.status(404).json({ error: 'Komik tidak ditemukan' });
     }
 
-    const { title, synopsis, authorId } = req.body;
-    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
+    const { judul, sinopsis, tahun_terbit, penulis_id } = req.body;
+    if (judul !== undefined && (typeof judul !== 'string' || !judul.trim())) {
       await removeUploadedFile(req.file);
-      return res.status(400).json({ error: 'title must be a non-empty string' });
+      return res.status(400).json({ error: 'judul tidak boleh kosong' });
     }
-    if (authorId !== undefined
-        && (!Number.isInteger(Number(authorId)) || Number(authorId) < 1)) {
+    if (penulis_id !== undefined
+        && (!Number.isInteger(Number(penulis_id)) || Number(penulis_id) < 1)) {
       await removeUploadedFile(req.file);
-      return res.status(400).json({ error: 'authorId must be an integer' });
+      return res.status(400).json({ error: 'penulis_id harus berupa integer' });
     }
 
-    const genres = await findGenres(parseGenreIds(req.body.genreIds));
-    await comic.update({
-      ...(title === undefined ? {} : { title: title.trim() }),
-      ...(synopsis === undefined ? {} : { synopsis }),
-      ...(authorId === undefined ? {} : { authorId: Number(authorId) }),
-      ...(req.file ? { coverImage: `/uploads/${req.file.filename}` } : {}),
+    const genres = await findGenres(parseGenreIds(req.body.genre_ids));
+    await komik.update({
+      ...(judul === undefined ? {} : { judul: judul.trim() }),
+      ...(sinopsis === undefined ? {} : { sinopsis }),
+      ...(tahun_terbit === undefined ? {} : { tahun_terbit: Number(tahun_terbit) }),
+      ...(penulis_id === undefined ? {} : { penulis_id: Number(penulis_id) }),
+      ...(req.file ? { gambar: `/uploads/${req.file.filename}` } : {}),
     });
-    if (genres !== undefined) await comic.setGenres(genres);
-    return res.json(comic);
+    if (genres !== undefined) await komik.setGenre(genres);
+
+    const result = await Komik.findByPk(komik.id, {
+      include: [
+        { model: Penulis, as: 'penulis' },
+        { model: Genre, as: 'genre', through: { attributes: [] } },
+      ],
+    });
+    return res.json(result);
   } catch (error) {
     await removeUploadedFile(req.file);
     return next(error);
@@ -146,16 +162,16 @@ router.put('/:id', upload.single('cover'), async (req, res, next) => {
 });
 
 router.delete('/:id', async (req, res) => {
-  const comic = await Comic.findByPk(req.params.id);
-  if (!comic) return res.status(404).json({ error: 'Comic not found' });
+  const komik = await Komik.findByPk(req.params.id);
+  if (!komik) return res.status(404).json({ error: 'Komik tidak ditemukan' });
 
-  if (comic.coverImage) {
-    const filename = path.basename(comic.coverImage);
+  if (komik.gambar) {
+    const filename = path.basename(komik.gambar);
     await fs.unlink(path.join(uploadDirectory, filename)).catch((error) => {
       if (error.code !== 'ENOENT') throw error;
     });
   }
-  await comic.destroy();
+  await komik.destroy();
   return res.status(204).end();
 });
 

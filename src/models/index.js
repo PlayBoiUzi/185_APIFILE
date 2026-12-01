@@ -21,8 +21,8 @@ const User = sequelize.define('User', {
   },
 });
 
-const Author = sequelize.define('Author', {
-  name: {
+const Penulis = sequelize.define('Penulis', {
+  nama: {
     type: DataTypes.STRING(120),
     allowNull: false,
   },
@@ -33,31 +33,35 @@ const Author = sequelize.define('Author', {
 });
 
 const Genre = sequelize.define('Genre', {
-  name: {
+  nama: {
     type: DataTypes.STRING(80),
     allowNull: false,
     unique: true,
   },
 });
 
-const Comic = sequelize.define('Comic', {
-  title: {
+const Komik = sequelize.define('Komik', {
+  judul: {
     type: DataTypes.STRING(200),
     allowNull: false,
   },
-  synopsis: {
+  sinopsis: {
     type: DataTypes.TEXT,
     allowNull: true,
   },
-  coverImage: {
+  tahun_terbit: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  gambar: {
     type: DataTypes.STRING,
     allowNull: true,
   },
 });
 
-Author.hasMany(Comic, { foreignKey: { name: 'authorId', allowNull: false }, as: 'comics' });
-Comic.belongsTo(Author, { foreignKey: { name: 'authorId', allowNull: false }, as: 'author' });
-Comic.belongsToMany(Genre, { through: 'ComicGenre', as: 'genres' });
-Genre.belongsToMany(Comic, { through: 'ComicGenre', as: 'comics' });
+Penulis.hasMany(Komik, { foreignKey: { name: 'penulis_id', allowNull: false }, as: 'komik' });
+Komik.belongsTo(Penulis, { foreignKey: { name: 'penulis_id', allowNull: false }, as: 'penulis' });
+Komik.belongsToMany(Genre, { through: 'KomikGenre', foreignKey: 'komik_id', otherKey: 'genre_id', as: 'genres' });
+Genre.belongsToMany(Komik, { through: 'KomikGenre', foreignKey: 'genre_id', otherKey: 'komik_id', as: 'komik' });
 
-module.exports = { sequelize, User, Author, Genre, Comic };
+module.exports = { sequelize, User, Penulis, Genre, Komik };

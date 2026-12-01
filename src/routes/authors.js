@@ -1,50 +1,50 @@
 const express = require('express');
-const { Author } = require('../models');
+const { Penulis } = require('../models');
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
-  const authors = await Author.findAll({ order: [['name', 'ASC']] });
-  return res.json(authors);
+  const penulis = await Penulis.findAll({ order: [['nama', 'ASC']] });
+  return res.json(penulis);
 });
 
 router.get('/:id', async (req, res) => {
-  const author = await Author.findByPk(req.params.id);
-  if (!author) return res.status(404).json({ error: 'Author not found' });
-  return res.json(author);
+  const penulis = await Penulis.findByPk(req.params.id);
+  if (!penulis) return res.status(404).json({ error: 'Penulis tidak ditemukan' });
+  return res.json(penulis);
 });
 
 router.post('/', async (req, res) => {
-  const { name, bio } = req.body;
-  if (typeof name !== 'string' || !name.trim()) {
-    return res.status(400).json({ error: 'name is required' });
+  const { nama, bio } = req.body;
+  if (typeof nama !== 'string' || !nama.trim()) {
+    return res.status(400).json({ error: 'nama wajib diisi' });
   }
 
-  const author = await Author.create({ name: name.trim(), bio });
-  return res.status(201).json(author);
+  const penulis = await Penulis.create({ nama: nama.trim(), bio });
+  return res.status(201).json(penulis);
 });
 
 router.put('/:id', async (req, res) => {
-  const author = await Author.findByPk(req.params.id);
-  if (!author) return res.status(404).json({ error: 'Author not found' });
+  const penulis = await Penulis.findByPk(req.params.id);
+  if (!penulis) return res.status(404).json({ error: 'Penulis tidak ditemukan' });
 
-  const { name, bio } = req.body;
-  if (name !== undefined && (typeof name !== 'string' || !name.trim())) {
-    return res.status(400).json({ error: 'name must be a non-empty string' });
+  const { nama, bio } = req.body;
+  if (nama !== undefined && (typeof nama !== 'string' || !nama.trim())) {
+    return res.status(400).json({ error: 'nama tidak boleh kosong' });
   }
 
-  await author.update({
-    ...(name === undefined ? {} : { name: name.trim() }),
+  await penulis.update({
+    ...(nama === undefined ? {} : { nama: nama.trim() }),
     ...(bio === undefined ? {} : { bio }),
   });
-  return res.json(author);
+  return res.json(penulis);
 });
 
 router.delete('/:id', async (req, res) => {
-  const author = await Author.findByPk(req.params.id);
-  if (!author) return res.status(404).json({ error: 'Author not found' });
+  const penulis = await Penulis.findByPk(req.params.id);
+  if (!penulis) return res.status(404).json({ error: 'Penulis tidak ditemukan' });
 
-  await author.destroy();
+  await penulis.destroy();
   return res.status(204).end();
 });
 

@@ -15,9 +15,9 @@ fs.mkdirSync(uploadDirectory, { recursive: true });
 app.use(express.json());
 app.use('/uploads', express.static(uploadDirectory));
 app.use('/api', require('./routes/auth'));
-app.use('/api/authors', authenticateToken, require('./routes/authors'));
-app.use('/api/genres', authenticateToken, require('./routes/genres'));
-app.use('/api/comics', authenticateToken, require('./routes/comics'));
+app.use('/api/penulis', authenticateToken, require('./routes/authors'));
+app.use('/api/genre', authenticateToken, require('./routes/genres'));
+app.use('/api/komik', authenticateToken, require('./routes/comics'));
 
 app.use((req, res) => res.status(404).json({ error: 'Route not found' }));
 
@@ -25,7 +25,7 @@ app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
 
   if (error.name === 'SequelizeUniqueConstraintError') {
-    return res.status(409).json({ error: 'A record with the same unique value already exists' });
+    return res.status(409).json({ error: 'Data dengan nilai unik yang sama sudah ada' });
   }
   if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeForeignKeyConstraintError') {
     return res.status(400).json({ error: error.message });
