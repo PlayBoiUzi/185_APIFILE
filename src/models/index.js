@@ -53,4 +53,9 @@ const Comic = sequelize.define('Comic', {
   },
 });
 
+Author.hasMany(Comic, { foreignKey: { name: 'authorId', allowNull: false }, as: 'comics' });
+Comic.belongsTo(Author, { foreignKey: { name: 'authorId', allowNull: false }, as: 'author' });
+Comic.belongsToMany(Genre, { through: 'ComicGenre', as: 'genres' });
+Genre.belongsToMany(Comic, { through: 'ComicGenre', as: 'comics' });
+
 module.exports = { sequelize, User, Author, Genre, Comic };
