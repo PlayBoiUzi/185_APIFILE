@@ -1,26 +1,15 @@
-# Praktikum 12 - Comic Catalog API
+POST
+<img width="1576" height="1027" alt="image" src="https://github.com/user-attachments/assets/07ffc6aa-610b-4b3e-bff5-c1397b0389c5" />
 
-REST API menggunakan Express, PostgreSQL, Sequelize, JWT, bcrypt, dan Multer.
+GET
+<img width="1579" height="1024" alt="image" src="https://github.com/user-attachments/assets/a4dba638-cb6a-4792-91ab-b0dbd776e0d4" />
 
-## Menjalankan
+PUT
+<img width="1577" height="1025" alt="image" src="https://github.com/user-attachments/assets/6d7822ea-716f-4df2-8fdb-d270800623f7" />
 
-1. Buat database PostgreSQL bernama `praktikum_12`.
-2. Salin `.env.example` menjadi `.env`, lalu isi konfigurasi database dan ganti `JWT_SECRET`.
-3. Jalankan `npm run dev` untuk development atau `npm start`.
+DELETE
+<img width="1603" height="1032" alt="image" src="https://github.com/user-attachments/assets/2b2c0192-31dc-477d-ac9a-26ba6bdc112f" />
 
-Tabel akan dibuat/diperbarui otomatis saat server mulai. `sequelize.sync({ alter: true })` sesuai untuk latihan lokal; gunakan migration untuk deployment.
 
-## Endpoint
 
-| Method | Path | Auth | Kegunaan |
-|---|---|---|---|
-| POST | `/api/register` | Tidak | Registrasi akun |
-| POST | `/api/login` | Tidak | Login dan menerima JWT |
-| GET/POST | `/api/authors` | Bearer JWT | Daftar/buat penulis |
-| GET/PUT/DELETE | `/api/authors/:id` | Bearer JWT | Detail/perbarui/hapus penulis |
-| GET/POST | `/api/genres` | Bearer JWT | Daftar/buat genre |
-| GET/PUT/DELETE | `/api/genres/:id` | Bearer JWT | Detail/perbarui/hapus genre |
-| GET/POST | `/api/comics` | Bearer JWT | Daftar/buat komik |
-| GET/PUT/DELETE | `/api/comics/:id` | Bearer JWT | Detail/perbarui/hapus komik |
 
-Kirim token pada header `Authorization: Bearer <token>`. Registrasi menerima `username`, `email`, dan `password` (minimal 8 karakter). Untuk membuat atau memperbarui komik, gunakan `multipart/form-data`: `title`, `authorId`, opsional `synopsis`, `genreIds` (JSON array, misalnya `[1,2]`), dan `cover` (JPG/PNG maksimal 2 MB). Gambar dapat diakses melalui URL `/uploads/<nama-file>`.
