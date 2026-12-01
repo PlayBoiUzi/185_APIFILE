@@ -30,4 +30,28 @@ router.post('/register', async (req, res) => {
   });
 });
 
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'email and password are required' });
+  }
+
+  const user = await User.findOne({ where: { email: email.trim().toLowerCase() } });
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+
+  const token = jwt.sign(
+    { sub: String(user.id) },
+    process.env.JWT_SECRET,
+    { expiresIn: '1d' },
+  );
+
+  return res.json({
+    token,
+    user: { id: user.id, username: user.username, email: user.email },
+  });
+});
+
 module.exports = router;
