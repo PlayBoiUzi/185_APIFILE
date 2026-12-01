@@ -30,4 +30,12 @@ const Author = sequelize.define('Author', {
   },
 });
 
-module.exports = { sequelize, User, Author };
+const Genre = sequelize.define('Genre', {
+  name: {
+    type: DataTypes.STRING(80),
+    allowNull: false,
+    unique: true,
+  },
+});
+
+module.exports = { sequelize, User, Author, Genre };
