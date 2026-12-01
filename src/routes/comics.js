@@ -111,4 +111,38 @@ router.post('/', upload.single('cover'), async (req, res, next) => {
   }
 });
 
+router.put('/:id', upload.single('cover'), async (req, res, next) => {
+  try {
+    const comic = await Comic.findByPk(req.params.id);
+    if (!comic) {
+      await removeUploadedFile(req.file);
+      return res.status(404).json({ error: 'Comic not found' });
+    }
+
+    const { title, synopsis, authorId } = req.body;
+    if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
+      await removeUploadedFile(req.file);
+      return res.status(400).json({ error: 'title must be a non-empty string' });
+    }
+    if (authorId !== undefined
+        && (!Number.isInteger(Number(authorId)) || Number(authorId) < 1)) {
+      await removeUploadedFile(req.file);
+      return res.status(400).json({ error: 'authorId must be an integer' });
+    }
+
+    const genres = await findGenres(parseGenreIds(req.body.genreIds));
+    await comic.update({
+      ...(title === undefined ? {} : { title: title.trim() }),
+      ...(synopsis === undefined ? {} : { synopsis }),
+      ...(authorId === undefined ? {} : { authorId: Number(authorId) }),
+      ...(req.file ? { coverImage: `/uploads/${req.file.filename}` } : {}),
+    });
+    if (genres !== undefined) await comic.setGenres(genres);
+    return res.json(comic);
+  } catch (error) {
+    await removeUploadedFile(req.file);
+    return next(error);
+  }
+});
+
 module.exports = router;
