@@ -38,4 +38,19 @@ const Genre = sequelize.define('Genre', {
   },
 });
 
-module.exports = { sequelize, User, Author, Genre };
+const Comic = sequelize.define('Comic', {
+  title: {
+    type: DataTypes.STRING(200),
+    allowNull: false,
+  },
+  synopsis: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  coverImage: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+});
+
+module.exports = { sequelize, User, Author, Genre, Comic };
