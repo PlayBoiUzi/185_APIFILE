@@ -19,4 +19,15 @@ const User = sequelize.define('User', {
   },
 });
 
-module.exports = { sequelize, User };
+const Author = sequelize.define('Author', {
+  name: {
+    type: DataTypes.STRING(120),
+    allowNull: false,
+  },
+  bio: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+});
+
+module.exports = { sequelize, User, Author };
