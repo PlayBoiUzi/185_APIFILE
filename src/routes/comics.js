@@ -145,4 +145,18 @@ router.put('/:id', upload.single('cover'), async (req, res, next) => {
   }
 });
 
+router.delete('/:id', async (req, res) => {
+  const comic = await Comic.findByPk(req.params.id);
+  if (!comic) return res.status(404).json({ error: 'Comic not found' });
+
+  if (comic.coverImage) {
+    const filename = path.basename(comic.coverImage);
+    await fs.unlink(path.join(uploadDirectory, filename)).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+  }
+  await comic.destroy();
+  return res.status(204).end();
+});
+
 module.exports = router;
