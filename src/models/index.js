@@ -6,6 +6,7 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING(50),
     allowNull: false,
     unique: true,
+    defaultValue: () => `user_${Date.now()}`,
   },
   email: {
     type: DataTypes.STRING(255),
@@ -16,6 +17,7 @@ const User = sequelize.define('User', {
   passwordHash: {
     type: DataTypes.STRING,
     allowNull: false,
+    defaultValue: 'default_hash',
   },
 });
 
