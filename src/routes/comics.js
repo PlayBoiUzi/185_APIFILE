@@ -87,4 +87,28 @@ router.get('/:id', async (req, res) => {
   return res.json(comic);
 });
 
+router.post('/', upload.single('cover'), async (req, res, next) => {
+  try {
+    const { title, synopsis, authorId } = req.body;
+    if (typeof title !== 'string' || !title.trim()
+        || !Number.isInteger(Number(authorId)) || Number(authorId) < 1) {
+      await removeUploadedFile(req.file);
+      return res.status(400).json({ error: 'title and a valid authorId are required' });
+    }
+
+    const genres = await findGenres(parseGenreIds(req.body.genreIds));
+    const comic = await Comic.create({
+      title: title.trim(),
+      synopsis,
+      authorId: Number(authorId),
+      coverImage: req.file ? `/uploads/${req.file.filename}` : null,
+    });
+    if (genres !== undefined) await comic.setGenres(genres);
+    return res.status(201).json(comic);
+  } catch (error) {
+    await removeUploadedFile(req.file);
+    return next(error);
+  }
+});
+
 module.exports = router;
