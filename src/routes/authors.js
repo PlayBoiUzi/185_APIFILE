@@ -40,4 +40,12 @@ router.put('/:id', async (req, res) => {
   return res.json(author);
 });
 
+router.delete('/:id', async (req, res) => {
+  const author = await Author.findByPk(req.params.id);
+  if (!author) return res.status(404).json({ error: 'Author not found' });
+
+  await author.destroy();
+  return res.status(204).end();
+});
+
 module.exports = router;
