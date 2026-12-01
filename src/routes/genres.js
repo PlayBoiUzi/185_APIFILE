@@ -14,4 +14,14 @@ router.get('/:id', async (req, res) => {
   return res.json(genre);
 });
 
+router.post('/', async (req, res) => {
+  const { name } = req.body;
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({ error: 'name is required' });
+  }
+
+  const genre = await Genre.create({ name: name.trim() });
+  return res.status(201).json(genre);
+});
+
 module.exports = router;
